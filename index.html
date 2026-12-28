@@ -139,9 +139,9 @@ try{for(const k in on)on[k]=localStorage.getItem('kf-'+k)!=='0'}catch(e){}
 const showToggles=()=>document.querySelectorAll('.tg').forEach(b=>{b.classList.toggle('no',!on[b.dataset.t]);b.setAttribute('aria-pressed',on[b.dataset.t])});
 document.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{
  const k=b.dataset.t;on[k]=!on[k];try{localStorage.setItem('kf-'+k,on[k]?'1':'0')}catch(e){}
- showToggles();if(on[k])k==='snd'?play('key'):buzz(250);if(mode.length)$('in').focus({preventScroll:true});
+ showToggles();if(on[k])k==='snd'?play('key'):buzz(75);if(mode.length)$('in').focus({preventScroll:true});
 });
-let ac,noise,hold=0;
+let ac,noise,hold=0,early=-999;
 function audio(){
  if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6)}
  ac.resume();return ac;
@@ -247,7 +247,7 @@ ta.oninput=()=>{
  for(let i=p;i<v.length;i++){
   total++;
   if(v[i]===target[i]){ok++;play(v[i]===' '?'space':'key');performance.now()>hold&&buzz(10)}
-  else{play('wrong');buzz([250,60,250]);hold=performance.now()+600;const c=$('card');c.classList.remove('err');c.offsetWidth;c.classList.add('err')}
+  else{play('wrong');performance.now()-early>1000&&buzz(75);hold=performance.now()+400;const c=$('card');c.classList.remove('err');c.offsetWidth;c.classList.add('err')}
  }
  if(v.length>p){const now=performance.now();if(last)ms+=Math.min(now-last,3000);last=now}
  prev=v;paint();
@@ -259,6 +259,9 @@ $('osk').onclick=()=>{ta.inputMode=ta.inputMode==='none'?'text':'none';ta.blur()
 document.addEventListener('keydown',e=>{
  if(!mode.length)return;
  if(e.key==='Escape')return history.back();
+ early=-999;
+ const at=$('in').value.length;
+ if(e.target===$('in')&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!timer&&at<target.length&&e.key!==target[at]){buzz(75);early=performance.now();hold=early+400}
  if(e.key==='Enter'&&e.target===ta)e.preventDefault();
  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&e.target!==ta)ta.focus();
  keys[e.key.toLowerCase()]?.classList.add('down');
